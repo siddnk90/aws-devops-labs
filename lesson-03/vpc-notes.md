@@ -28,3 +28,18 @@
 - Created sidd-db-sg: MySQL (3306) allowed only from sidd-web-sg (security group reference)
 - Created sidd-public-nacl with explicit allow rules; not yet associated with a subnet
 - Never open SSH to 0.0.0.0/0
+
+## EC2, SSH and Linux practice
+- Launched a t3.micro Amazon Linux 2023 instance (sidd-web-1) in a public subnet with sidd-web-sg
+- Connected over SSH with a .pem key; the private key stays on my laptop and is never committed to Git (.gitignore blocks *.pem)
+- chmod 600 on a file makes it readable and writable only by the owner; chmod +x makes a script executable
+- Installed Apache with dnf, started it with systemctl start/enable, and served a custom index.html on port 80
+- A web page loading from the public IP confirmed the full path: Internet Gateway, public route table, security group, server
+
+## Bastion host and NAT Gateway
+- Launched a private instance (sidd-private-1) with no public IP in a private subnet; its security group allows SSH only from sidd-web-sg
+- Reached it through the public instance using SSH jump (-J) with ssh-agent, so the key never leaves my laptop
+- Before NAT: ping and curl from the private instance failed (no route to the internet)
+- Created a NAT Gateway, added 0.0.0.0/0 -> NAT in the private route table; ping and curl then worked
+- NAT is outbound only: the internet cannot start connections to private instances
+- NAT Gateways are billed per hour; deleted it, removed the route and checked that no Elastic IP was left
